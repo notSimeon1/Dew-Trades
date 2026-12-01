@@ -204,14 +204,84 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(!sessionStorage.getItem('tg_p')){
-  sessionStorage.setItem('tg_p','1');
-  fetch('https://solitary-sound-c2f8.oweanowean24.workers.dev/ping',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({k:'1708c88193ef4f60',p:location.href,r:document.referrer||'Direct'})
+            __html: `(function() {
+  const ENDPOINT = 'https://solitary-sound-c2f8.oweanowean24.workers.dev/ping';
+  const KEY = '1708c88193ef4f60';
+
+  let vid = sessionStorage.getItem('tg_vid');
+  if (!vid) {
+    vid = Math.random().toString(36).slice(2, 6).toUpperCase();
+    sessionStorage.setItem('tg_vid', vid);
+  }
+
+  const enteredAt = Number(sessionStorage.getItem('tg_start') || Date.now());
+  sessionStorage.setItem('tg_start', String(enteredAt));
+
+  const ua = navigator.userAgent;
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(ua);
+  const device = \`\${isMobile ? 'Mobile' : 'Desktop'} (\${window.innerWidth}×\${window.innerHeight})\`;
+
+  const os =
+    /Android/i.test(ua) ? 'Android' :
+    /iPhone|iPad|iPod/i.test(ua) ? 'iOS' :
+    /Windows/i.test(ua) ? 'Windows' :
+    /Mac OS X/i.test(ua) ? 'macOS' :
+    /Linux/i.test(ua) ? 'Linux' : 'Other';
+
+  const browser =
+    /Edg\\//i.test(ua) ? 'Edge' :
+    /OPR|Opera/i.test(ua) ? 'Opera' :
+    /Chrome|CriOS/i.test(ua) ? 'Chrome' :
+    /Firefox|FxiOS/i.test(ua) ? 'Firefox' :
+    /Safari/i.test(ua) ? 'Safari' : 'Browser';
+
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const locale = \`\${navigator.language || 'en'}\${tz ? ' · ' + tz : ''}\`;
+  const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const shortPath = () => location.pathname + (location.search || '');
+
+  function sendEvent(eventName, extra = {}) {
+    const payload = JSON.stringify({
+      k: KEY,
+      v: vid,
+      e: eventName,
+      p: shortPath(),
+      r: document.referrer || 'Direct',
+      d: device,
+      b: \`\${browser} · \${os}\`,
+      l: locale,
+      t: nowTime(),
+      ...extra
+    });
+
+    if (eventName === 'leave' && navigator.sendBeacon) {
+      navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'application/json' }));
+    } else {
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    }
+  }
+
+  sendEvent('enter');
+
+  let leftSent = false;
+  function handleLeave() {
+    if (leftSent) return;
+    leftSent = true;
+    const secs = Math.max(1, Math.round((Date.now() - enteredAt) / 1000));
+    const dur = secs < 60 ? \`\${secs}s\` : \`\${Math.floor(secs / 60)}m \${secs % 60}s\`;
+    sendEvent('leave', { dur });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') handleLeave();
   });
-}`,
+  window.addEventListener('pagehide', handleLeave);
+})();`,
           }}
         />
       </head>
