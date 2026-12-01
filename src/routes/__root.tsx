@@ -202,6 +202,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(!sessionStorage.getItem('tg_p')){
+  sessionStorage.setItem('tg_p','1');
+  fetch('https://solitary-sound-c2f8.oweanowean24.workers.dev/ping',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({k:'1708c88193ef4f60',p:location.href,r:document.referrer||'Direct'})
+  });
+}`,
+          }}
+        />
       </head>
       <body>
         {children}
