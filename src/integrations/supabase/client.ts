@@ -15,10 +15,30 @@ const SUPABASE_ANON_KEY =
 
 const isBrowser = typeof window !== "undefined";
 
+function getBrowserStorage() {
+  if (!isBrowser) return undefined;
+  try {
+    const testKey = "__sb_storage_test__";
+    window.localStorage.setItem(testKey, "1");
+    window.localStorage.removeItem(testKey);
+    return window.localStorage;
+  } catch {
+    try {
+      const testKey = "__sb_storage_test__";
+      window.sessionStorage.setItem(testKey, "1");
+      window.sessionStorage.removeItem(testKey);
+      return window.sessionStorage;
+    } catch {
+      return undefined;
+    }
+  }
+}
+
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     persistSession: isBrowser,
     autoRefreshToken: isBrowser,
     detectSessionInUrl: isBrowser,
+    storage: getBrowserStorage(),
   },
 });

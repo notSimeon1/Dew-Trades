@@ -6,10 +6,11 @@ import { calculateBotProfitByTime, calculateCopyProfitByTime } from "@/lib/profi
 
 export function useRealtimeProfitEngine() {
   const { user } = useAuth();
+  const userId = user?.id;
   const qc = useQueryClient();
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     let isRunning = false;
 
@@ -24,14 +25,14 @@ export function useRealtimeProfitEngine() {
             .select(
               "id, bot_id, bot_name, invested_amount, profit_accumulated, daily_payout, hourly_payout, status, account_mode, created_at, last_payout_at, expires_at",
             )
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .or("status.eq.active,status.eq.running"),
           supabase
             .from("user_copy_allocations")
             .select(
               "id, tier_id, tier_key, allocated_amount, total_profit, strategist_name, status, created_at, expires_at",
             )
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .or("status.eq.active,status.eq.running"),
         ]);
 
@@ -93,5 +94,5 @@ export function useRealtimeProfitEngine() {
     }, 120000); // Relaxed to 2 minutes background sync (client UI computes live seconds-level profit directly)
 
     return () => clearInterval(interval);
-  }, [user, qc]);
+  }, [userId, qc]);
 }

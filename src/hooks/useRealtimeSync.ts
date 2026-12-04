@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth-context";
 export function useRealtimeSync() {
   const qc = useQueryClient();
   const { user } = useAuth();
+  const userId = user?.id;
   const pendingKeysRef = useRef<Set<string>>(new Set());
   const timerRef = useRef<any>(null);
 
@@ -117,7 +118,7 @@ export function useRealtimeSync() {
         { event: "*", schema: "public", table: "profiles" },
         (payload: any) => {
           queueInvalidate([["admin_users"]]);
-          if (!user || payload?.new?.id === user.id || payload?.old?.id === user.id) {
+          if (!userId || payload?.new?.id === userId || payload?.old?.id === userId) {
             queueInvalidate([["profile"]]);
           }
         },
@@ -154,5 +155,5 @@ export function useRealtimeSync() {
       if (timerRef.current) clearTimeout(timerRef.current);
       supabase.removeChannel(channel);
     };
-  }, [qc, user]);
+  }, [qc, userId]);
 }

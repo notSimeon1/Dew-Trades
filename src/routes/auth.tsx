@@ -117,8 +117,7 @@ export function AuthPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      if (returnTo === "/dashboard") navigate({ to: "/dashboard" });
-      else window.location.href = returnTo;
+      navigate({ to: returnTo as any });
     }
   }, [user, loading, navigate, returnTo]);
 
@@ -184,8 +183,7 @@ export function AuthPage() {
         toast.success("Welcome back.");
       }
 
-      if (returnTo === "/dashboard") navigate({ to: "/dashboard" });
-      else window.location.href = returnTo;
+      navigate({ to: returnTo as any });
     } catch (err: any) {
       toast.error(err.message || "Authentication failed. Please check your credentials.");
     } finally {
