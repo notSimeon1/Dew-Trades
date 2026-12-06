@@ -475,7 +475,7 @@ export function Navbar() {
                       } catch (e) {
                         console.error(e);
                       }
-                      navigate({ to: "/" });
+                      navigate({ to: "/auth", replace: true });
                     }}
                     className="text-zinc-400 hover:text-white"
                   >
@@ -499,7 +499,7 @@ export function Navbar() {
                       new CustomEvent("auth-scroll-to", { detail: { tab: "signin" } }),
                     );
                   } else {
-                    navigate({ to: "/auth", search: { next: "", tab: "signin" } });
+                    navigate({ to: "/auth", search: { tab: "signin" } });
                   }
                 }}
               >
@@ -517,7 +517,7 @@ export function Navbar() {
                       new CustomEvent("auth-scroll-to", { detail: { tab: "signup" } }),
                     );
                   } else {
-                    navigate({ to: "/auth", search: { next: "", tab: "signup" } });
+                    navigate({ to: "/auth", search: { tab: "signup" } });
                   }
                 }}
               >
@@ -663,7 +663,7 @@ export function Navbar() {
                         console.error(e);
                       }
                       setOpen(false);
-                      navigate({ to: "/" });
+                      navigate({ to: "/auth", replace: true });
                     }}
                   >
                     <LogOut className="mr-2 h-4 w-4" />
@@ -675,7 +675,7 @@ export function Navbar() {
                       className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-bold"
                       onClick={() => {
                         setOpen(false);
-                        navigate({ to: "/auth", search: { next: "", tab: "signup" } });
+                        navigate({ to: "/auth", search: { tab: "signup" } });
                       }}
                     >
                       Create Account
@@ -685,7 +685,7 @@ export function Navbar() {
                       className="w-full rounded-xl font-semibold border-zinc-700"
                       onClick={() => {
                         setOpen(false);
-                        navigate({ to: "/auth", search: { next: "", tab: "signin" } });
+                        navigate({ to: "/auth", search: { tab: "signin" } });
                       }}
                     >
                       Sign In

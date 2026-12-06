@@ -20,6 +20,25 @@ function rolldownCompatPlugin(): import("vite").Plugin {
   };
 }
 
+function disableHmrReloadPlugin(): import("vite").Plugin {
+  return {
+    name: "disable-hmr-client-reload",
+    apply: "serve",
+    enforce: "post",
+    transform(code, id) {
+      if (!id.replace(/\\/g, "/").endsWith("vite/dist/client/client.mjs")) {
+        return null;
+      }
+      return code
+        .replace(
+          "transport.connect(createHMRHandler(handleMessage));",
+          "/* HMR WebSocket disabled in iframe preview */",
+        )
+        .replaceAll("location.reload()", "/* auto-reload disabled */ void 0");
+    },
+  };
+}
+
 // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
 export default defineConfig({
@@ -27,6 +46,12 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [mcpPlugin(), rolldownCompatPlugin()],
+    server: {
+      hmr: false,
+      watch: {
+        ignored: ["**/.tanstack/**", "**/.workspace/**", "**/.agents/**", "**/.claude/**"],
+      },
+    },
+    plugins: [mcpPlugin(), rolldownCompatPlugin(), disableHmrReloadPlugin()],
   },
 });

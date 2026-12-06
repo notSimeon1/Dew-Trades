@@ -7,6 +7,7 @@ import { markSupportMessagesRead } from "@/lib/admin.functions";
 import { useAuth } from "@/lib/auth-context";
 import { WhatsAppChat } from "@/components/WhatsAppChat";
 import { getOrCreateUserSupportThread } from "@/lib/support-service";
+import { toast } from "sonner";
 
 const STORAGE_KEY = "dewtrades_chat_pos";
 const BUTTON_SIZE = 56; // px

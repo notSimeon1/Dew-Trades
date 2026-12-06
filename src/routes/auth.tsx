@@ -37,21 +37,27 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (
     s: Record<string, unknown>,
   ): {
-    next: string;
+    next?: string;
     tab?: "signup" | "signin";
     mode?: "signup" | "signin";
-  } => ({
-    next:
-      typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//")
-        ? s.next
-        : "",
-    ...(typeof s.tab === "string" && (s.tab === "signup" || s.tab === "signin")
-      ? { tab: s.tab as "signup" | "signin" }
-      : {}),
-    ...(typeof s.mode === "string" && (s.mode === "signup" || s.mode === "signin")
-      ? { mode: s.mode as "signup" | "signin" }
-      : {}),
-  }),
+  } => {
+    const rawNext = typeof s.next === "string" ? s.next.trim() : "";
+    const validNext =
+      rawNext.length > 1 &&
+      rawNext.startsWith("/") &&
+      !rawNext.startsWith("//") &&
+      rawNext !== "/auth" &&
+      !rawNext.startsWith("/auth?") &&
+      !rawNext.startsWith("/auth/")
+        ? rawNext
+        : undefined;
+
+    return {
+      ...(validNext ? { next: validNext } : {}),
+      ...(s.tab === "signup" || s.tab === "signin" ? { tab: s.tab } : {}),
+      ...(s.mode === "signup" || s.mode === "signin" ? { mode: s.mode } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Sign In / Register — Dew Trades" },
@@ -117,7 +123,7 @@ export function AuthPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate({ to: returnTo as any });
+      navigate({ to: returnTo as any, replace: true });
     }
   }, [user, loading, navigate, returnTo]);
 
@@ -183,7 +189,7 @@ export function AuthPage() {
         toast.success("Welcome back.");
       }
 
-      navigate({ to: returnTo as any });
+      navigate({ to: returnTo as any, replace: true });
     } catch (err: any) {
       toast.error(err.message || "Authentication failed. Please check your credentials.");
     } finally {
@@ -433,7 +439,7 @@ export function AuthPage() {
                           type="text"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Simon O."
+                          placeholder="John Doe"
                           required={tab === "signup"}
                           maxLength={80}
                           className="mt-1.5 rounded-xl border border-white/10 bg-[#06080e]/80 py-2 px-3 text-xs text-white placeholder-zinc-500 focus:border-amber-400/60 focus:ring-1 focus:ring-amber-500/20 transition-all"

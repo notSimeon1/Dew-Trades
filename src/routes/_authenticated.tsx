@@ -75,12 +75,23 @@ function AuthenticatedLayout() {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate({ to: "/auth", search: { next: "" } });
+      const path = location.pathname || "";
+      const hasValidNext =
+        path.length > 1 &&
+        path.startsWith("/") &&
+        !path.startsWith("//") &&
+        path !== "/auth" &&
+        !path.startsWith("/auth/");
+      navigate({
+        to: "/auth",
+        ...(hasValidNext ? { search: { next: path } } : {}),
+        replace: true,
+      });
       return;
     }
     // Only redirect if auth and profile have completed loading AND user is not admin
     if (!loading && user && profile !== undefined && location.pathname.startsWith("/admin") && !isAdmin) {
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/dashboard", replace: true });
     }
   }, [user, loading, navigate, profile, location.pathname, isAdmin]);
 

@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { getPersistedAuthSession, supabase } from "@/integrations/supabase/client";
 
 interface AuthContextValue {
   user: User | null;
@@ -16,35 +16,39 @@ const AuthContext = createContext<AuthContextValue>({
   signOut: async () => {},
 });
 
+function hasValidUnexpiredAccessToken(candidate: any): candidate is Session {
+  return Boolean(
+    candidate &&
+    typeof candidate === "object" &&
+    candidate.access_token &&
+    candidate.refresh_token &&
+    candidate.user &&
+    typeof candidate.expires_at === "number" &&
+    candidate.expires_at * 1000 > Date.now(),
+  );
+}
+
 function hasStoredRefreshToken(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    for (const storage of [window.localStorage, window.sessionStorage]) {
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) {
-          const raw = storage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed?.refresh_token) return true;
-          }
-        }
-      }
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return false;
+  const persisted = getPersistedAuthSession();
+  return Boolean(persisted?.refresh_token);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const manualSignOutRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let currentSession: Session | null = null;
+
+    const clearRetry = () => {
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
 
     const applySession = (next: Session | null) => {
       currentSession = next;
@@ -58,26 +62,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((event, s) => {
       if (!mounted) return;
       if (event === "SIGNED_OUT") {
-        if (retryTimer) {
-          clearTimeout(retryTimer);
-          retryTimer = null;
+        clearRetry();
+        if (!manualSignOutRef.current) {
+          const persisted = getPersistedAuthSession();
+          if (hasValidUnexpiredAccessToken(persisted)) {
+            applySession(persisted);
+            setLoading(false);
+            return;
+          }
         }
+        manualSignOutRef.current = false;
         applySession(null);
         setLoading(false);
         return;
       }
       if (s) {
-        if (retryTimer) {
-          clearTimeout(retryTimer);
-          retryTimer = null;
-        }
+        manualSignOutRef.current = false;
+        clearRetry();
         applySession(s);
         setLoading(false);
         return;
       }
-      if (event === "INITIAL_SESSION" && !hasStoredRefreshToken()) {
-        applySession(null);
-        setLoading(false);
+      if (event === "INITIAL_SESSION") {
+        const persisted = getPersistedAuthSession();
+        if (hasValidUnexpiredAccessToken(persisted)) {
+          applySession(persisted);
+          setLoading(false);
+          return;
+        }
+        if (!persisted?.refresh_token) {
+          applySession(null);
+          setLoading(false);
+        }
       }
     });
 
@@ -87,32 +103,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!mounted) return;
 
         if (data.session) {
+          clearRetry();
           applySession(data.session);
           setLoading(false);
           return;
         }
 
-        if (error && hasStoredRefreshToken() && attempt < 3) {
-          const delay = 800 * (attempt + 1);
+        const persisted = getPersistedAuthSession();
+        if (persisted?.refresh_token && attempt < 4) {
+          const delay = 600 * (attempt + 1);
+          clearRetry();
           retryTimer = setTimeout(async () => {
             if (!mounted) return;
             try {
-              if ((error as { name?: string })?.name === "AuthRefreshDiscardedError") {
-                await syncSession(attempt + 1);
-                return;
-              }
-              const refreshed = await supabase.auth.refreshSession();
-              if (!mounted) return;
-              if (refreshed.data.session) {
-                applySession(refreshed.data.session);
-                setLoading(false);
-                return;
+              const isExpired =
+                typeof persisted.expires_at === "number" &&
+                persisted.expires_at * 1000 - Date.now() < 60_000;
+              const isDiscarded =
+                (error as { name?: string } | null)?.name === "AuthRefreshDiscardedError";
+
+              if (isExpired && !isDiscarded) {
+                const refreshed = await supabase.auth.refreshSession();
+                if (!mounted) return;
+                if (refreshed.data.session) {
+                  applySession(refreshed.data.session);
+                  setLoading(false);
+                  return;
+                }
               }
             } catch {
-              // Retry below
+              // Retry syncSession below
             }
             await syncSession(attempt + 1);
           }, delay);
+          return;
+        }
+
+        if (hasValidUnexpiredAccessToken(persisted)) {
+          applySession(persisted);
+          setLoading(false);
           return;
         }
 
@@ -120,13 +149,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
       } catch {
         if (!mounted) return;
-        if (hasStoredRefreshToken() && attempt < 3) {
+        const persisted = getPersistedAuthSession();
+        if (persisted?.refresh_token && attempt < 4) {
+          clearRetry();
           retryTimer = setTimeout(
             () => {
               if (mounted) void syncSession(attempt + 1);
             },
-            800 * (attempt + 1),
+            600 * (attempt + 1),
           );
+          return;
+        }
+        if (hasValidUnexpiredAccessToken(persisted)) {
+          applySession(persisted);
+          setLoading(false);
           return;
         }
         applySession(null);
@@ -136,9 +172,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void syncSession(0);
 
-    const handleOnline = () => {
+    const recoverIfNeeded = () => {
       if (!currentSession && hasStoredRefreshToken()) {
-        void supabase.auth.refreshSession().then(({ data }) => {
+        void supabase.auth.getSession().then(({ data }) => {
           if (mounted && data.session) {
             applySession(data.session);
             setLoading(false);
@@ -147,15 +183,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        recoverIfNeeded();
+      }
+    };
+
     if (typeof window !== "undefined") {
-      window.addEventListener("online", handleOnline);
+      window.addEventListener("online", recoverIfNeeded);
+      document.addEventListener("visibilitychange", handleVisibility);
     }
 
     return () => {
       mounted = false;
-      if (retryTimer) clearTimeout(retryTimer);
+      clearRetry();
       if (typeof window !== "undefined") {
-        window.removeEventListener("online", handleOnline);
+        window.removeEventListener("online", recoverIfNeeded);
+        document.removeEventListener("visibilitychange", handleVisibility);
       }
       subscription.unsubscribe();
     };
@@ -168,7 +212,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         loading,
         signOut: async () => {
+          manualSignOutRef.current = true;
           await supabase.auth.signOut();
+          setSession(null);
         },
       }}
     >
