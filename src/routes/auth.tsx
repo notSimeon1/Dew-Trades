@@ -439,7 +439,7 @@ export function AuthPage() {
                           type="text"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          placeholder="John Doe"
+                          placeholder="Adam Miller"
                           required={tab === "signup"}
                           maxLength={80}
                           className="mt-1.5 rounded-xl border border-white/10 bg-[#06080e]/80 py-2 px-3 text-xs text-white placeholder-zinc-500 focus:border-amber-400/60 focus:ring-1 focus:ring-amber-500/20 transition-all"
