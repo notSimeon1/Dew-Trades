@@ -65,7 +65,7 @@ export function AccountModeProvider({ children }: { children: ReactNode }) {
   >([]);
   const [loading, setLoading] = useState(true);
 
-  const { tickers } = useBinancePrices(CRYPTO_PRICE_SYMBOLS);
+  const { tickers } = useBinancePrices(CRYPTO_PRICE_SYMBOLS, Boolean(user));
 
   // Fetch user database balances strictly when DB changes or when triggered
   const fetchDbBalances = useCallback(async () => {
@@ -143,6 +143,8 @@ export function AccountModeProvider({ children }: { children: ReactNode }) {
 
   // Listen to custom window balance events and visibility/focus changes
   useEffect(() => {
+    if (!user) return;
+
     const handleEvent = () => {
       fetchDbBalances();
     };
@@ -176,6 +178,7 @@ export function AccountModeProvider({ children }: { children: ReactNode }) {
 
   // Hook into TanStack Query Cache to automatically sync balances when related queries invalidate
   useEffect(() => {
+    if (!user) return;
     const unsubscribe = qc.getQueryCache().subscribe((event) => {
       const eventType = event?.type as string;
       if (eventType === "updated" || eventType === "invalidated") {
@@ -194,7 +197,7 @@ export function AccountModeProvider({ children }: { children: ReactNode }) {
       }
     });
     return () => unsubscribe();
-  }, [qc, fetchDbBalances]);
+  }, [qc, fetchDbBalances, user]);
 
   // Persistent Realtime subscription for profiles & user_crypto_balances (stable, never recreated on price ticks)
   useEffect(() => {

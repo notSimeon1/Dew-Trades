@@ -271,13 +271,15 @@ if (typeof window !== "undefined") {
   });
 }
 
-export function useBinancePrices(symbols: string[] = DEFAULT_SYMBOLS) {
+export function useBinancePrices(symbols: string[] = DEFAULT_SYMBOLS, enabled = true) {
   const symbolsKey = symbols.join(",");
 
   // Track if we need to update state
   const [, setTick] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const cleanSymbols = symbols.map((s) => {
       const u = s.toUpperCase().trim();
       if (u === "USDT") return "USDTUSDT";
@@ -298,7 +300,7 @@ export function useBinancePrices(symbols: string[] = DEFAULT_SYMBOLS) {
       stopSingletonStreamsGracefully();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [symbolsKey]);
+  }, [symbolsKey, enabled]);
 
   return { tickers: globalTickers, status: globalStatus };
 }

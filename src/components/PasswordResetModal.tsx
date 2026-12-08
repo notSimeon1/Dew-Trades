@@ -159,7 +159,7 @@ export function PasswordResetModal({
         </DialogHeader>
 
         {step === "fetch" && (
-          <form onSubmit={handleFetchQuestions} className="space-y-4 pt-2">
+          <form onSubmit={handleFetchQuestions} autoComplete="off" className="space-y-4 pt-2">
             <div>
               <Label htmlFor="reset-email">Account Email</Label>
               <Input
@@ -168,6 +168,10 @@ export function PasswordResetModal({
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
               />
             </div>
@@ -182,7 +186,7 @@ export function PasswordResetModal({
         )}
 
         {step === "answer" && (
-          <form onSubmit={handleVerifyAndReset} className="space-y-4 pt-2">
+          <form onSubmit={handleVerifyAndReset} autoComplete="off" className="space-y-4 pt-2">
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
               <HelpCircle className="mr-1 inline-block h-3.5 w-3.5 text-primary" />
               Answer the security questions you set during account setup or in Security Settings.
@@ -195,6 +199,10 @@ export function PasswordResetModal({
                 placeholder="Your answer..."
                 value={ans1}
                 onChange={(e) => setAns1(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
               />
             </div>
@@ -206,6 +214,10 @@ export function PasswordResetModal({
                 placeholder="Your answer..."
                 value={ans2}
                 onChange={(e) => setAns2(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
               />
             </div>
@@ -218,6 +230,10 @@ export function PasswordResetModal({
                 placeholder="••••••••"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 minLength={8}
                 required
               />
@@ -231,6 +247,10 @@ export function PasswordResetModal({
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 minLength={8}
                 required
               />

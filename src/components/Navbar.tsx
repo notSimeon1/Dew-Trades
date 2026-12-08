@@ -70,7 +70,12 @@ type NavItem = {
 };
 
 const SUPER_ADMIN_EMAILS = ["simonosawaru255@gmail.com", "izedomixavier@gmail.com"];
-const ADMIN_EMAILS = ["simonosawaru255@gmail.com", "izedomixavier@gmail.com", "bayo@gmail.com", "oweanowean24@gmail.com"];
+const ADMIN_EMAILS = [
+  "simonosawaru255@gmail.com",
+  "izedomixavier@gmail.com",
+  "bayo@gmail.com",
+  "oweanowean24@gmail.com",
+];
 
 export function Navbar() {
   const { user, signOut } = useAuth();
@@ -323,10 +328,17 @@ export function Navbar() {
   }, [searchQuery, sections]);
 
   const currentPath = location.pathname;
+  const isAuthRoute = currentPath === "/auth" || currentPath.startsWith("/auth/");
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090e]/80 backdrop-blur-2xl shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
+      <header
+        className={
+          isAuthRoute
+            ? "border-b border-white/10 bg-[#07090e]"
+            : "sticky top-0 z-30 border-b border-white/10 bg-[#07090e]/80 backdrop-blur-2xl shadow-[0_4px_30px_rgba(0,0,0,0.5)]"
+        }
+      >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-5">
           {/* Brand */}
           <div className="flex items-center gap-3 sm:gap-4">
@@ -536,7 +548,11 @@ export function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md"
+              className={
+                isAuthRoute
+                  ? "fixed inset-0 z-50 bg-black/80"
+                  : "fixed inset-0 z-50 bg-black/80 backdrop-blur-md"
+              }
               onClick={() => setOpen(false)}
             />
             <motion.aside
@@ -544,7 +560,11 @@ export function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 260 }}
-              className="fixed left-0 top-0 z-50 flex h-full w-[360px] max-w-[88vw] flex-col overflow-y-auto border-r border-white/10 bg-[#080b11]/95 text-zinc-100 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.9)]"
+              className={
+                isAuthRoute
+                  ? "fixed left-0 top-0 z-50 flex h-full w-[360px] max-w-[88vw] flex-col overflow-y-auto border-r border-white/10 bg-[#080b11] text-zinc-100 shadow-2xl"
+                  : "fixed left-0 top-0 z-50 flex h-full w-[360px] max-w-[88vw] flex-col overflow-y-auto border-r border-white/10 bg-[#080b11]/95 text-zinc-100 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.9)]"
+              }
             >
               {/* Drawer Top Header */}
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5 bg-[#06080e]/90">

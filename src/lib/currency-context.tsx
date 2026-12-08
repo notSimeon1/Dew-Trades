@@ -143,8 +143,9 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       });
   }, [user]);
 
-  // Fetch live exchange rates relative to USD
+  // Fetch live exchange rates relative to USD when signed in
   useEffect(() => {
+    if (!user) return;
     let cancelled = false;
     async function fetchRates() {
       try {
@@ -171,7 +172,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       clearInterval(interval);
     };
-  }, []);
+  }, [user]);
 
   const setCurrency = useCallback(
     async (code: CurrencyCode) => {
