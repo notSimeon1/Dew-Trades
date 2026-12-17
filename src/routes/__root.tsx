@@ -67,11 +67,11 @@ function ErrorComponent({ error, reset }: { error: any; reset: () => void }) {
         </div>
 
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-100">
-          Institutional Terminal Notice
+          Connection Notice
         </h1>
         <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
-          The terminal encountered a network or gateway synchronization issue. Reconnecting to the
-          Dew Trades liquidity mesh...
+          We encountered a temporary network or page loading issue. Try reconnecting below or return
+          to the home page.
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
@@ -144,25 +144,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Dew Trades — Institutional Prime Brokerage & Multi-Asset Execution" },
+      { title: "DewTrades — Transparent Multi-Asset Trading Platform" },
       {
         name: "description",
         content:
-          "Dew Trades provides institutional prime brokerage, direct market access, AI algorithmic execution, deep liquidity, and multi-asset portfolio management.",
+          "Explore live market charts, practice with a $10,000 demo account, and manage your digital asset portfolio on DewTrades, operated by Dew Corp in Illinois, USA.",
       },
-      { property: "og:title", content: "Dew Trades — Institutional Prime Brokerage" },
+      { property: "og:title", content: "DewTrades — Transparent Multi-Asset Trading Platform" },
       {
         property: "og:description",
         content:
-          "Dew Trades provides institutional prime brokerage, direct market access, AI algorithmic execution, deep liquidity, and multi-asset portfolio management.",
+          "Explore live market charts, practice with a $10,000 demo account, and manage your digital asset portfolio on DewTrades, operated by Dew Corp.",
       },
+      { property: "og:site_name", content: "DewTrades" },
+      { property: "og:url", content: "https://dewtrades.com" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Dew Trades — Institutional Prime Brokerage" },
+      { name: "twitter:site", content: "@dewtrades" },
+      { name: "twitter:title", content: "DewTrades — Transparent Multi-Asset Trading Platform" },
       {
         name: "twitter:description",
         content:
-          "Institutional precision, deep multi-asset liquidity, and advanced trading algorithms with Dew Trades.",
+          "Practical market charts, $10,000 virtual demo practice, and transparent portfolio tracking on DewTrades, operated by Dew Corp.",
       },
       {
         property: "og:image",

@@ -84,6 +84,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [publicMenuOpen, setPublicMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(soundFX.isEnabled());
@@ -166,13 +167,11 @@ export function Navbar() {
             to: "/trade",
             label: "Trade",
             icon: <LineChart className="h-4 w-4" />,
-            badge: { label: "100x", tone: "amber" },
           },
           {
             to: "/swap",
             label: "Swap",
             icon: <ArrowDownUp className="h-4 w-4" />,
-            badge: { label: "0% Fee", tone: "yellow" },
           },
           {
             to: "/buy-bitcoin",
@@ -329,23 +328,60 @@ export function Navbar() {
 
   const currentPath = location.pathname;
   const isAuthRoute = currentPath === "/auth" || currentPath.startsWith("/auth/");
+  const isPublicRoute =
+    currentPath === "/" ||
+    isAuthRoute ||
+    currentPath === "/about" ||
+    currentPath === "/support" ||
+    currentPath === "/contact" ||
+    currentPath === "/terms" ||
+    currentPath === "/privacy" ||
+    currentPath === "/risk-disclosure";
+
+  const publicNavLinks = [
+    { to: "/about", label: "About" },
+    { to: "/support", label: "Support" },
+    { to: "/terms", label: "Terms" },
+    { to: "/privacy", label: "Privacy" },
+    { to: "/risk-disclosure", label: "Risk" },
+  ] as const;
 
   return (
     <>
       <header
         className={
-          isAuthRoute
+          isPublicRoute
             ? "border-b border-white/10 bg-[#07090e]"
             : "sticky top-0 z-30 border-b border-white/10 bg-[#07090e]/80 backdrop-blur-2xl shadow-[0_4px_30px_rgba(0,0,0,0.5)]"
         }
       >
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-5">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-3 sm:px-5">
           {/* Brand */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <Link to="/" className="flex items-center shrink-0">
               <DewLogo size="sm" showText tagline={false} />
             </Link>
           </div>
+
+          {/* Public Transparency Links (Visible on desktop without logging in) */}
+          {(!user || isPublicRoute) && (
+            <nav
+              aria-label="Primary Navigation"
+              className="hidden md:flex items-center gap-6 text-xs font-medium text-zinc-400"
+            >
+              {publicNavLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`whitespace-nowrap shrink-0 transition-colors hover:text-white hover:underline underline-offset-4 ${
+                    currentPath === item.to ? "text-amber-400" : ""
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           {/* Right Section: Currency, Audio, Balance, Profile */}
           {user ? (
@@ -498,46 +534,74 @@ export function Navbar() {
               </DropdownMenu>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (
-                    typeof window !== "undefined" &&
-                    window.location.pathname.startsWith("/auth")
-                  ) {
-                    window.dispatchEvent(
-                      new CustomEvent("auth-scroll-to", { detail: { tab: "signin" } }),
-                    );
-                  } else {
-                    navigate({ to: "/auth", search: { tab: "signin" } });
-                  }
-                }}
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                to="/auth"
+                search={{ tab: "signin" }}
+                className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
                 Sign in
-              </Button>
-              <Button
-                size="sm"
-                className="bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-bold hover:brightness-110"
-                onClick={() => {
-                  if (
-                    typeof window !== "undefined" &&
-                    window.location.pathname.startsWith("/auth")
-                  ) {
-                    window.dispatchEvent(
-                      new CustomEvent("auth-scroll-to", { detail: { tab: "signup" } }),
-                    );
-                  } else {
-                    navigate({ to: "/auth", search: { tab: "signup" } });
-                  }
-                }}
+              </Link>
+              <Link
+                to="/auth"
+                search={{ tab: "signup" }}
+                className="inline-flex items-center rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-black hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
               >
                 Get started
-              </Button>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setPublicMenuOpen((prev) => !prev)}
+                aria-label="Toggle navigation menu"
+                aria-expanded={publicMenuOpen}
+                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white transition-colors"
+              >
+                {publicMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
             </div>
           )}
         </div>
+
+        {/* Lightweight Mobile Navigation Links for Logged-Out Visitors */}
+        {!user && publicMenuOpen && (
+          <nav
+            aria-label="Mobile Navigation"
+            className="md:hidden border-t border-white/10 bg-[#07090e] px-4 py-3 space-y-1"
+          >
+            {publicNavLinks.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setPublicMenuOpen(false)}
+                className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  currentPath === item.to
+                    ? "bg-amber-500/15 text-amber-300"
+                    : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <div className="pt-2 mt-2 border-t border-white/10 flex items-center gap-2">
+              <Link
+                to="/auth"
+                search={{ tab: "signin" }}
+                onClick={() => setPublicMenuOpen(false)}
+                className="flex-1 text-center rounded-lg border border-white/15 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/5"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/auth"
+                search={{ tab: "signup" }}
+                onClick={() => setPublicMenuOpen(false)}
+                className="flex-1 text-center rounded-lg bg-amber-500 py-2 text-xs font-bold text-black hover:bg-amber-400"
+              >
+                Create Account
+              </Link>
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Expandable Side Hamburger Menu (Liquid Glass Drawer) */}

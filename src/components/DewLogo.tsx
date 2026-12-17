@@ -125,20 +125,17 @@ export function DewLogo({
         <div className="flex flex-col leading-none">
           <div className="flex items-center gap-1.5">
             <span
-              className={`font-extrabold tracking-tight text-white uppercase font-display ${text}`}
+              className={`font-extrabold tracking-tight text-white uppercase font-display whitespace-nowrap ${text}`}
               style={{ letterSpacing: "-0.01em" }}
             >
               Dew <span className="text-[#EAB308]">Trades</span>
             </span>
-            <span className="hidden sm:inline-block px-1.5 py-0.5 text-[8px] font-bold tracking-wider uppercase text-amber-300 bg-amber-950/70 border border-amber-500/40 rounded-[3px]">
-              Prime
-            </span>
           </div>
           {tagline && (
             <span
-              className={`text-muted-foreground uppercase font-medium tracking-widest mt-0.5 ${sub}`}
+              className={`text-muted-foreground uppercase font-medium tracking-widest mt-0.5 whitespace-nowrap ${sub}`}
             >
-              Institutional Brokerage
+              Operated by Dew Corp
             </span>
           )}
         </div>

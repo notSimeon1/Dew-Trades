@@ -6,8 +6,8 @@ import { useAuth } from "@/lib/auth-context";
 import { registerDirectUser, autoConfirmEmail } from "@/lib/auth.functions";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Navbar } from "@/components/Navbar";
+import { SiteFooter } from "@/components/SiteFooter";
 import { DewLogo } from "@/components/DewLogo";
 import { toast } from "sonner";
 import { PasswordResetModal } from "@/components/PasswordResetModal";
@@ -65,11 +65,11 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Sign In / Register — Dew Trades" },
+      { title: "Sign In or Create Account — DewTrades" },
       {
         name: "description",
         content:
-          "Access the Dew Trades executive terminal with institutional liquidity, zero-fee swaps, and AI trading bots.",
+          "Sign in or create a free DewTrades account to access live market charts, a $10,000 virtual demo balance, and multi-asset portfolio tools.",
       },
     ],
   }),
@@ -223,26 +223,29 @@ export function AuthPage() {
       {/* Main Static Workspace */}
       <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12 lg:py-16">
         <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Static Value Summary */}
+          {/* Left Column: Grounded Platform Summary */}
           <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-            {/* Status Pill Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#14110a] px-3.5 py-1.5 text-xs font-semibold text-amber-300 w-fit">
-              <span className="inline-flex rounded-full h-2 w-2 bg-amber-500" />
-              <span>Next-Gen Institutional Liquidity</span>
+            {/* Operator Metadata Line */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-zinc-400">
+              <span className="text-amber-400">DewTrades · Operated by Dew Corp</span>
+              <span aria-hidden="true">·</span>
+              <span>Illinois, USA</span>
             </div>
 
             {/* Main Headline */}
             <div className="space-y-3">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                Trade global markets with <span className="text-amber-400">frictionless edge.</span>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight text-balance">
+                Access your charts, demo balance, and{" "}
+                <span className="text-amber-400">portfolio tools.</span>
               </h1>
               <p className="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
-                Experience institutional-grade execution with zero-fee asset swaps, automated AI
-                trading bots, and instantaneous order routing on one unified platform.
+                Start with $10,000 in virtual practice funds to explore live digital asset charts,
+                test order workflows, and preview asset conversions—then move to live markets only
+                when you feel ready.
               </p>
             </div>
 
-            {/* Static Metrics Display */}
+            {/* Grounded Feature Highlights */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
               <div className="p-3.5 rounded-2xl bg-[#0d111a] border border-white/10">
                 <div className="flex items-center gap-1.5 text-amber-400 text-xs font-bold">
@@ -250,7 +253,7 @@ export function AuthPage() {
                   <span>Demo</span>
                 </div>
                 <div className="text-xl font-bold text-white mt-1 tabular-nums">$10,000</div>
-                <div className="text-[11px] text-zinc-400">Practice Capital</div>
+                <div className="text-[11px] text-zinc-400">Practice Balance</div>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[#0d111a] border border-white/10">
@@ -258,36 +261,36 @@ export function AuthPage() {
                   <Zap className="h-3.5 w-3.5" />
                   <span>Swaps</span>
                 </div>
-                <div className="text-xl font-bold text-white mt-1">0% Fee</div>
-                <div className="text-[11px] text-zinc-400">Zero Markup</div>
+                <div className="text-xl font-bold text-white mt-1">Clear</div>
+                <div className="text-[11px] text-zinc-400">Rate Previews</div>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[#0d111a] border border-white/10">
                 <div className="flex items-center gap-1.5 text-amber-400 text-xs font-bold">
                   <LineChart className="h-3.5 w-3.5" />
-                  <span>Margin</span>
+                  <span>Charts</span>
                 </div>
-                <div className="text-xl font-bold text-white mt-1">100x</div>
-                <div className="text-[11px] text-zinc-400">Max Leverage</div>
+                <div className="text-xl font-bold text-white mt-1">Real-Time</div>
+                <div className="text-[11px] text-zinc-400">Market Data</div>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[#0d111a] border border-white/10">
                 <div className="flex items-center gap-1.5 text-amber-400 text-xs font-bold">
                   <Bot className="h-3.5 w-3.5" />
-                  <span>AI Engine</span>
+                  <span>Tools</span>
                 </div>
-                <div className="text-xl font-bold text-white mt-1">24/7</div>
-                <div className="text-[11px] text-zinc-400">Auto Strategies</div>
+                <div className="text-xl font-bold text-white mt-1">Flexible</div>
+                <div className="text-[11px] text-zinc-400">User-Directed</div>
               </div>
             </div>
 
             {/* Static Market Overview */}
             <div className="rounded-2xl bg-[#0d111a] border border-white/10 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span className="font-semibold uppercase tracking-wider text-[11px] text-zinc-300 flex items-center gap-1.5">
+                <span className="font-semibold tracking-wide text-[11px] text-zinc-300 flex items-center gap-1.5">
                   <TrendingUp className="h-3.5 w-3.5 text-amber-400" /> Supported Markets
                 </span>
-                <span className="text-[10px] text-amber-400/90 font-mono">Multi-Asset</span>
+                <span className="text-[10px] text-zinc-400 font-mono">Demo &amp; Live</span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 pt-1">
@@ -295,8 +298,8 @@ export function AuthPage() {
                   <CryptoIcon symbol="BTC" size="sm" />
                   <div>
                     <div className="text-xs font-bold text-white">BTC/USDT</div>
-                    <div className="text-[11px] text-amber-300 font-mono font-medium">
-                      Spot &amp; Perp
+                    <div className="text-[11px] text-zinc-400 font-mono font-medium">
+                      Charts &amp; Orders
                     </div>
                   </div>
                 </div>
@@ -305,8 +308,8 @@ export function AuthPage() {
                   <CryptoIcon symbol="ETH" size="sm" />
                   <div>
                     <div className="text-xs font-bold text-white">ETH/USDT</div>
-                    <div className="text-[11px] text-amber-300 font-mono font-medium">
-                      Spot &amp; Perp
+                    <div className="text-[11px] text-zinc-400 font-mono font-medium">
+                      Charts &amp; Orders
                     </div>
                   </div>
                 </div>
@@ -315,27 +318,27 @@ export function AuthPage() {
                   <CryptoIcon symbol="XRP" size="sm" />
                   <div>
                     <div className="text-xs font-bold text-white">XRP/USDT</div>
-                    <div className="text-[11px] text-amber-300 font-mono font-medium">
-                      Instant Swap
+                    <div className="text-[11px] text-zinc-400 font-mono font-medium">
+                      Asset Swap
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Security Guarantee List */}
+            {/* Grounded Trust Notes */}
             <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-zinc-400 pt-1">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-amber-400" />
-                256-Bit Cold Vaults
+                Encrypted HTTPS Sessions
               </span>
               <span className="flex items-center gap-1.5">
                 <Lock className="h-4 w-4 text-amber-400" />
-                1:1 Asset Reserve Backing
+                Practice Before Depositing
               </span>
               <span className="flex items-center gap-1.5">
                 <Globe2 className="h-4 w-4 text-amber-400" />
-                Instant Account Activation
+                Direct Email &amp; Phone Support
               </span>
             </div>
           </div>
@@ -346,12 +349,7 @@ export function AuthPage() {
               {/* Brand Header */}
               <div className="flex items-center justify-between">
                 <DewLogo size="md" showText tagline={false} />
-                <Badge
-                  variant="outline"
-                  className="border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px] font-bold"
-                >
-                  SECURE PORTAL
-                </Badge>
+                <span className="text-xs font-medium text-zinc-400">Account Access</span>
               </div>
 
               {/* Tabs Switcher */}
@@ -591,24 +589,36 @@ export function AuthPage() {
                 </div>
               </form>
 
-              {/* Footer Security Notice */}
-              <div className="border-t border-white/10 pt-4 text-center text-[10px] text-zinc-500 space-y-1">
+              {/* Footer Legal & Risk Notice */}
+              <div className="border-t border-white/10 pt-4 text-center text-[11px] text-zinc-400 space-y-1.5">
                 <p>
-                  By connecting, you accept Dew Trades's{" "}
-                  <Link to="/support" className="text-zinc-400 hover:text-amber-400 underline">
-                    Terms of Service &amp; Risk Policy
+                  By continuing, you agree to DewTrades&apos;{" "}
+                  <Link to="/terms" className="text-zinc-200 hover:text-amber-400 underline">
+                    Terms of Service
+                  </Link>
+                  ,{" "}
+                  <Link to="/privacy" className="text-zinc-200 hover:text-amber-400 underline">
+                    Privacy Policy
+                  </Link>
+                  , and{" "}
+                  <Link
+                    to="/risk-disclosure"
+                    className="text-zinc-200 hover:text-amber-400 underline"
+                  >
+                    Risk Disclosure
                   </Link>
                   .
                 </p>
-                <p className="flex items-center justify-center gap-1.5 text-zinc-500">
-                  <Lock className="h-3 w-3 text-amber-400/80" />
-                  Encrypted · Immediate Activation · No Email Lockouts
+                <p className="text-[10px] text-zinc-500">
+                  Trading involves risk of loss · Operated by Dew Corp (Illinois, USA)
                 </p>
               </div>
             </div>
           </div>
         </div>
       </main>
+
+      <SiteFooter />
 
       {/* Password Reset Modal */}
       <PasswordResetModal

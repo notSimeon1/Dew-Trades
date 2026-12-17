@@ -1,6 +1,6 @@
 {
   "name": "Dew Trades",
-  "description": "Dew Trades — Institutional Prime Brokerage & Multi-Asset Execution Platform",
+  "description": "DewTrades — Transparent multi-asset trading workspace and portfolio platform operated by Dew Corp.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
