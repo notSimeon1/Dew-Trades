@@ -1566,6 +1566,11 @@ function KycTab({
       <div className="space-y-2">
         {rows.map((k: any) => {
           const owner = users?.find((u) => u.id === k.user_id);
+          const displayName =
+            k.full_name || `${k.first_name ?? ""} ${k.last_name ?? ""}`.trim() || "Unknown";
+          const submittedAt = k.submitted_at || k.created_at;
+          const note = k.admin_notes || k.admin_note;
+          const frontUrl = k.document_front_url || k.document_url;
           return (
             <div
               key={k.id}
@@ -1573,15 +1578,17 @@ function KycTab({
             >
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">
-                  {k.full_name} · {k.document_type}
+                  {displayName} · {k.document_type}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {owner?.email ?? k.user_id} · {k.country ?? "—"} ·{" "}
-                  {new Date(k.created_at).toLocaleString()}
+                  {owner?.email ?? k.user_id} ·{" "}
+                  {[k.city, k.country].filter(Boolean).join(", ") || "—"} ·{" "}
+                  {submittedAt ? new Date(submittedAt).toLocaleString() : "—"}
                 </div>
-                {k.admin_note && (
-                  <div className="text-xs text-muted-foreground">Note: {k.admin_note}</div>
+                {k.address && (
+                  <div className="text-xs text-muted-foreground">Address: {k.address}</div>
                 )}
+                {note && <div className="text-xs text-muted-foreground">Note: {note}</div>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge
@@ -1595,9 +1602,21 @@ function KycTab({
                 >
                   {k.status}
                 </Badge>
-                <Button size="sm" variant="outline" onClick={() => openDoc(k.document_url)}>
-                  <FileText className="mr-1 h-4 w-4" /> View
-                </Button>
+                {frontUrl && (
+                  <Button size="sm" variant="outline" onClick={() => openDoc(frontUrl)}>
+                    <FileText className="mr-1 h-4 w-4" /> Front
+                  </Button>
+                )}
+                {k.document_back_url && (
+                  <Button size="sm" variant="outline" onClick={() => openDoc(k.document_back_url)}>
+                    <FileText className="mr-1 h-4 w-4" /> Back
+                  </Button>
+                )}
+                {k.selfie_url && (
+                  <Button size="sm" variant="outline" onClick={() => openDoc(k.selfie_url)}>
+                    <FileText className="mr-1 h-4 w-4" /> Selfie
+                  </Button>
+                )}
                 {k.status === "pending" && (
                   <>
                     <Button size="sm" variant="outline" onClick={() => decide(k.id, "rejected")}>

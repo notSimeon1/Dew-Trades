@@ -268,7 +268,7 @@ export async function adminGetOverview(userId: string) {
     supabaseAdmin
       .from("kyc_submissions")
       .select("*")
-      .order("submitted_at" as never, { ascending: false }),
+      .order("submitted_at", { ascending: false }),
     supabaseAdmin.from("referral_earnings").select("*").order("created_at", { ascending: false }),
     supabaseAdmin
       .from("live_positions")
@@ -1436,7 +1436,7 @@ export async function adminDecideKyc(
   if (!row) throw new Error("KYC submission not found");
   const { error } = await supabaseAdmin
     .from("kyc_submissions")
-    .update({ status, admin_note: note ?? null, reviewed_at: new Date().toISOString() })
+    .update({ status, admin_notes: note ?? null, reviewed_at: new Date().toISOString() })
     .eq("id", id);
   if (error) throw new Error(error.message);
   const { error: profileError } = await supabaseAdmin

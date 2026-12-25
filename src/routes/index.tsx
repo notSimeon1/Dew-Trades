@@ -64,7 +64,7 @@ const HOW_IT_WORKS = [
     step: "01",
     title: "Create Your Account",
     description:
-      "Register with your email or Google account in under a minute. Review our Terms of Service, Privacy Policy, and Risk Disclosure upfront.",
+      "Register with your email address in under a minute. Review our Terms of Service, Privacy Policy, and Risk Disclosure upfront.",
   },
   {
     step: "02",

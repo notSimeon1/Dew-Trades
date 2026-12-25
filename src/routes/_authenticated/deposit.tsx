@@ -927,7 +927,7 @@ function DepositPage() {
                 <div className="min-w-0">
                   <div className="text-sm font-semibold truncate">Apple Gift Card</div>
                   <div className="truncate text-xs text-muted-foreground">
-                    Buy online at Apple & upload front/back
+                    Send via Apple online or upload card proof
                   </div>
                 </div>
               </button>
@@ -1082,15 +1082,24 @@ function DepositPage() {
           {gatewayKind === "giftcard" && (
             <div className="space-y-4 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
               <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <Gift className="h-4 w-4 text-primary" /> Purchase Apple Gift Card
+                <Gift className="h-4 w-4 text-primary" /> Apple Gift Card Deposit Instructions
               </div>
               <p className="text-xs text-muted-foreground">
-                Please purchase an official Apple Gift Card for the total payable amount of{" "}
+                Purchase an official Apple Gift Card for the exact total payable amount of{" "}
                 <span className="font-semibold text-primary tabular-nums">
                   ${totalPayable.toFixed(2)}
-                </span>
-                .
+                </span>{" "}
+                and send it directly to the recipient details below.
               </p>
+
+              {/* Recipient Details */}
+              <div className="rounded-lg bg-surface p-3.5 space-y-2 border border-border">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Recipient Details (Enter on Apple.com)
+                </div>
+                <InfoRow label="Receiver Name" value="DewTrades Corp" />
+                <InfoRow label="Receiver Email" value="support@dewtrades.com" />
+              </div>
 
               <div>
                 <a
@@ -1103,26 +1112,37 @@ function DepositPage() {
                 </a>
               </div>
 
-              <div className="rounded-lg bg-surface/80 p-3 space-y-1.5 text-xs text-muted-foreground border border-border">
-                <div className="font-semibold text-foreground">Instructions on how to deposit:</div>
-                <ol className="list-decimal list-inside space-y-1">
+              <div className="rounded-lg bg-surface/80 p-3.5 space-y-2 text-xs text-muted-foreground border border-border">
+                <div className="font-semibold text-foreground">
+                  Step-by-step guide on how to complete your deposit:
+                </div>
+                <ol className="list-decimal list-inside space-y-1.5 leading-relaxed">
                   <li>
-                    Click the button above to open Apple's official gift card store in a new tab.
+                    Click <strong>Buy Apple Gift Card</strong> above to open Apple&apos;s official
+                    gift card store in a new tab.
                   </li>
                   <li>
-                    Purchase an Apple Gift Card matching your exact deposit amount:{" "}
-                    <strong>${totalPayable.toFixed(2)}</strong>.
+                    Choose <strong>Email</strong> delivery (or select a card design) and enter the
+                    exact deposit amount: <strong>${totalPayable.toFixed(2)}</strong>.
                   </li>
                   <li>
-                    When you are done, snap a clear photo or take a screenshot of both the{" "}
-                    <strong>FRONT</strong> and <strong>BACK</strong> of the gift card.
+                    In the <strong>To (Recipient)</strong> section, enter Receiver Name{" "}
+                    <strong>DewTrades Corp</strong> and Receiver Email{" "}
+                    <strong>support@dewtrades.com</strong> (use the Copy buttons above).
                   </li>
                   <li>
-                    Ensure the code, claim PIN, or numbers on the back are completely readable.
+                    In the <strong>From (Sender)</strong> section, enter your own name and email
+                    address, then complete your purchase on Apple.com.
                   </li>
                   <li>
-                    Upload both the Front and Back images below, then click{" "}
-                    <strong>Submit deposit request</strong>.
+                    After completing payment, take clear screenshots of your Apple order
+                    confirmation and payment receipt (or clear photos of both the{" "}
+                    <strong>FRONT</strong> and <strong>BACK</strong> with a readable PIN if using a
+                    physical card).
+                  </li>
+                  <li>
+                    Upload both images below and click <strong>Submit deposit request</strong> so
+                    our team can verify and credit your wallet.
                   </li>
                 </ol>
               </div>
@@ -1133,12 +1153,12 @@ function DepositPage() {
           {gatewayKind === "giftcard" ? (
             <div className="space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
               <Label className="flex items-center gap-2 text-sm font-semibold">
-                <Upload className="h-4 w-4 text-primary" /> Gift Card Front & Back Proofs{" "}
-                <span className="text-destructive">*</span>
+                <Upload className="h-4 w-4 text-primary" /> Apple Gift Card / Order Confirmation
+                Proofs <span className="text-destructive">*</span>
               </Label>
               <p className="text-xs text-muted-foreground">
-                Please upload clear photos or screenshots of both the front and back of your gift
-                card.
+                Upload screenshots of your Apple order confirmation &amp; email receipt, or clear
+                photos of both the front and back of a physical Apple Gift Card.
               </p>
 
               <div className="grid gap-3 sm:grid-cols-2">
